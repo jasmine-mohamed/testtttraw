@@ -505,7 +505,7 @@ const thanks=s=>{const so=String(s&&s.status).startsWith('screenout');return el(
 
 /* Shared database (optional: needs a signed-in viewer with contribute access) */
 /* Set this to your own server address (accepts a JSON POST) to collect all interviews centrally. Leave empty to keep data on each device only. */
-const ENDPOINT='https://script.google.com/macros/s/AKfycbyP2aD8_KwFiTyi_eyQmbUS1OQEH9y2A-FECAgEKA8QZqZFnPPjbeU28RCxAj3u8rSx9Q/exec';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwSnuMDTgfyBqZIl9japz_2ten1dcKBqVZfoMPs-JMhYOKN_ftdOmENqwLjmVQlZnVkyA/exec';
 let dbp=null, lastSyncError='';
 const getDb=()=>dbp||(dbp=(async()=>{try{if(!window.claude||!claude.use)return null;return await claude.use('db')}catch(e){return null}})());
 async function syncOne(rec,tries=1){
