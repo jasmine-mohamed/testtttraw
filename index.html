@@ -150,6 +150,7 @@ function flow(a){
   if(!done({id:'s3a'}))return S;
   if(a.s3a==='1')return out('screenout_hijab');
   for(const k of SEC_IDS)if(!done({id:k}))return S;
+  if(!done({id:'secres'}))return S;
   if(secScore(a)<SEC_MIN)return out('screenout_sec');
   if(!done({id:'q1'}))return S;
   if(has(a.q1,'100')){S.push({id:'end',status:'complete_penetration_only'});return S}
@@ -349,6 +350,10 @@ const secScore=a=>(+a.sec1)+(+a.sec2)+(+a.sec3)+(+a.sec4)+(AREA_CODE[a.sec5]??OT
 const secClass=n=>n>=36?'A':n>=30?'B':n>=23?'C1':n>=18?'C2':'DE';
 const one=(qid,text,note,k,opts)=>el('div',{class:'card'},...head(qid,text,note),optionList('single',opts,k,()=>a[k],v=>a[k]=v));
 Object.assign(SCREENS,{
+ secres:()=>{a.secres='1';const n=secScore(a),k=secClass(n),ok=n>=SEC_MIN;
+  return el('div',{class:'card'},...head('SEC','نتيجة التصنيف الاجتماعي والاقتصادي','بناءً على إجابات الأسئلة السابقة.'),
+   el('div',{class:'stats'},el('div',{class:'stat'},el('b',{},String(n)),'SEC Score'),el('div',{class:'stat'},el('b',{},k),'SEC Class')),
+   el('p',{class:'note'},ok?'مؤهلة لاستكمال الاستبيان.':'التصنيف أقل من المطلوب للدراسة.'))},
  consent:()=>el('div',{class:'card'},el('h2',{},'أهلاً بيكي'),el('p',{},'احنا من شركة بنشمارك لأبحاث التسويق، وبنعمل بحث عن العناية بالشعر. هنسألك كام سؤال الأول عشان نعرف لو الدراسة مناسبة ليكي.'),el('p',{class:'note'},'المشاركة اختيارية.'),optionList('single',[['1','موافقة'],['2','غير موافقة']],'consent',()=>a.consent,v=>a.consent=v)),
  s1:()=>one('S1','النوع',null,'s1',[['1','أنثى'],['2','ذكر']]),
  s2:()=>{const c=el('div',{class:'card'},...head('S2','ما هو سنك؟','اكتبي سنك بالأرقام.'));
@@ -494,14 +499,13 @@ function finish(s){
     finished=true;
     const rec={id:rid,interviewer:SRC,respondent:'',started:startedAt,ended:new Date().toISOString(),status:s.status,answers:prune(),synced:false};
     const all=getAll();all.push(rec);setAll(all);
-    if(!ADMIN)try{localStorage.setItem(DONE,'1')}catch(e){}
     syncOne(rec,4);
   }
   $('#btnNext').hidden=true;$('#btnBack').hidden=true;$('#prog').style.width='100%';
   $('#stage').replaceChildren(thanks(s));
 }
 const thanks=s=>{const so=String(s&&s.status).startsWith('screenout');return el('div',{class:'card'},el('h1',{},so?'شكرًا لوقتك':'شكرًا لمشاركتك'),el('p',{},so?'للأسف الدراسة دي مش مناسبة ليكي المرة دي. شكرًا على وقتك واهتمامك.':'تم تسجيل إجاباتك. نقدّر وقتك.'),
-  ADMIN?el('button',{class:'primary',type:'button',onclick:()=>{a={};idx=0;startedAt=null;rid=null;finished=false;order=null;render()}},'اختبار جديد'):null)};
+  el('button',{class:'primary',type:'button',onclick:()=>{a={};idx=0;startedAt=null;rid=null;finished=false;order=null;render()}},ADMIN?'اختبار جديد':'استبيان جديد'))};
 
 /* Shared database (optional: needs a signed-in viewer with contribute access) */
 /* Set this to your own server address (accepts a JSON POST) to collect all interviews centrally. Leave empty to keep data on each device only. */
@@ -591,9 +595,7 @@ $('#btnData').addEventListener('click',async()=>{
 
 // Earlier versions marked interviews as sent without confirmation: queue them again (the script skips duplicates)
 if(ENDPOINT){const old=getAll();if(old.some(r=>r.synced&&!r.confirmed)){old.forEach(r=>{if(!r.confirmed)r.synced=false});setAll(old)}}
-let already=false;try{already=!!localStorage.getItem(DONE)}catch(e){}
-if(already&&!ADMIN){$('#btnNext').hidden=true;$('#btnBack').hidden=true;$('#prog').style.width='100%';$('#stage').replaceChildren(el('div',{class:'card'},el('h1',{},'شكرًا'),el('p',{},'سبق وشاركتي في الاستبيان من هذا الجهاز.')))}
-else{render()}
+render();
 if(ENDPOINT)getAll().filter(r=>!r.synced&&r.status).forEach(r=>syncOne(r,2));
 </script>
 
